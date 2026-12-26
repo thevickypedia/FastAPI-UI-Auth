@@ -15,10 +15,10 @@ def client_ip(request: Request | WebSocket) -> str:
     """Resolve the client IP, honoring X-Forwarded-For only when set by a trusted proxy."""
     host = request.client.host
     forwarded = request.headers.get("x-forwarded-for")
-    if forwarded and host in models.trusted_proxies:
+    if forwarded and host in models.params.trusted_proxies:
         # walk from the right; the first hop that isn't a trusted proxy is the client
         for hop in reversed([h.strip() for h in forwarded.split(",")]):
-            if hop and hop not in models.trusted_proxies:
+            if hop and hop not in models.params.trusted_proxies:
                 return hop
     return host
 

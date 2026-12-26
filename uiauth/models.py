@@ -1,11 +1,14 @@
 import os
 import pathlib
+import logging
+from typing import Set
 from datetime import datetime
 from typing import Dict, Iterable, NoReturn, Optional
 
 import pyotp
+from uiauth import logger
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 templates = Jinja2Templates(directory=pathlib.Path(__file__).parent / "templates")
 
@@ -69,9 +72,6 @@ def env_loader(**kwargs) -> EnvConfig:
     return EnvConfig(username=username, password=password, totp_token=totp_token)
 
 
-env = EnvConfig
-
-
 class Fallback(BaseModel):
     """Object to store fallback information.
 
@@ -83,6 +83,47 @@ class Fallback(BaseModel):
     path: str = Field(
         default="/", description="Path to redirect when fallback button is clicked."
     )
+
+    @classmethod
+    @field_validator("path")
+    def validate_path(cls, value: str) -> str:
+        """Validate the provided path to ensure it starts with a forward slash.
+
+        Args:
+            value: The path value to validate.
+
+        Returns:
+            str: The validated path value.
+
+        Raises:
+            ValueError: If the path does not start with a forward slash.
+        """
+        if not value.startswith("/"):
+            raise ValueError("Fallback path must start with a forward slash ('/').")
+        return value
+
+
+class Parameters(BaseModel):
+    """Model for parameters used by FastAPIUIAuth object.
+
+    >>> Parameters
+
+    """
+
+    session_timeout: int
+    max_sessions: int | None
+    fallback: Fallback
+    custom_logger: logging.Logger
+    trusted_proxies: Set[str]
+
+    class Config:
+        """Configuration for the Parameters model.
+
+        >>> Config
+
+        """
+
+        arbitrary_types_allowed = True
 
 
 class RedirectException(Exception):
@@ -112,5 +153,5 @@ class RedirectException(Exception):
         self.destination = destination
 
 
-trusted_proxies: set = set()
-fallback = Fallback
+env = EnvConfig
+params = Parameters

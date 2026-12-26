@@ -24,9 +24,11 @@ class FastAPIUIAuth:
         self,
         app: FastAPI,
         routes: APIRoute | APIWebSocketRoute | List[APIRoute | APIWebSocketRoute],
+        # Authentication
         username: str | None = None,
         password: str | None = None,
         totp_token: str | None = None,
+        # Parameters
         session_timeout: int = 300,
         max_sessions: int | None = None,
         fallback: models.Fallback | None = None,
@@ -55,6 +57,13 @@ class FastAPIUIAuth:
         models.env = models.env_loader(
             username=username, password=password, totp_token=totp_token
         )
+        models.params = models.Parameters(
+            session_timeout=session_timeout or 300,
+            max_sessions=max_sessions,
+            fallback=fallback or models.Fallback(),
+            custom_logger=custom_logger or logger.get_logger(),
+            trusted_proxies=set(trusted_proxies) if trusted_proxies else set(),
+        )
         assert (
             models.env.username and models.env.password
         ), "Username and password must be provided either as arguments or environment variables"
@@ -76,27 +85,16 @@ class FastAPIUIAuth:
                 "Routes must be an instance of APIRoute or APIWebSocketRoute or a list of them"
             )
 
-        if fallback:
-            assert fallback.path.startswith("/"), "Fallback path must start with '/'"
-            models.fallback = fallback
-        else:
-            models.fallback = models.Fallback()
-
         # noinspection PyTypeChecker
         self.app.add_exception_handler(
             exc_class_or_status_code=models.RedirectException,
             handler=utils.redirect_exception_handler,
         )
 
-        if custom_logger:
-            assert isinstance(
-                custom_logger, logging.Logger
-            ), "Custom logger must be an instance of logging.Logger"
-            logger.CUSTOM_LOGGER = custom_logger
+        logger.CUSTOM_LOGGER = models.params.custom_logger
         self.session_timeout = session_timeout
         self.max_sessions = max_sessions
 
-        models.trusted_proxies = set(trusted_proxies or [])
         store.init()
         self._secure()
         logger.CUSTOM_LOGGER.debug("Endpoints registered: %s", len(self.routes))
