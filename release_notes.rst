@@ -1,6 +1,18 @@
 Release Notes
 =============
 
+v0.6.0 (12/26/2026)
+-------------------
+- `89ecb43 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/89ecb43c44445bb8ad986a9d372e3ae848ace59b>`_ chore: Release ``v0.6.0``
+- `f25c4f8 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/f25c4f8f690a9146b4aa97c8f13eb6d7e804a5fa>`_ docs: Update README.md
+- `a4571fe <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/a4571fee0060a5edbba9ad485f6d459361dfd442>`_ lint: Update linter to cover modules in ``tests`` directory
+- `d222709 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/d222709e091196393d5126c905979011e51eb357>`_ test: Update unit tests
+- `682aeb8 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/682aeb87d56f74ffd8e23f0932d11aefc9896bf1>`_ feat: Allow users to provide db_path and failure_ttl as args
+- `1303cb5 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/1303cb5cfde1c163c32eb3116c9207960c3ae0dd>`_ test: Update unit tests
+- `3b55857 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/3b558579ef748cfa869d9a79e9f71d773d2ff734>`_ refactor: Move all parameters to a new ``BaseModel``
+- `01a4728 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/01a4728238de5c1bfa7bab1064ce797493dc1635>`_ feat: Introduce ``max_sessions`` to restrict the number of active sessions to authenticate
+- `ed7af69 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/ed7af69f29ca9a559d2fe08f16f16638dccc8a23>`_ Update release notes
+
 v0.5.0 (10/13/2026)
 -------------------
 - `81d4dc5 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/81d4dc528a675b277f1c0264c9d5b7ee5be316e2>`_ chore: Release ``v0.5.0``
