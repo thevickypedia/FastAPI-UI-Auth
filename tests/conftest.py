@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi import FastAPI, status
+from fastapi.requests import Request
 from fastapi.responses import HTMLResponse
 from fastapi.routing import APIRoute
-from fastapi.requests import Request
 from starlette.testclient import TestClient
 
 from uiauth import models, secure, store

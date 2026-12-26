@@ -3,7 +3,7 @@ import sys
 import time
 
 from tests.conftest import failure_count
-from uiauth import store, models
+from uiauth import models, store
 
 
 def _raw_sessions():

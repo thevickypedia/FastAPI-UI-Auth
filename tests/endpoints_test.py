@@ -1,5 +1,3 @@
-import time
-
 import pytest
 from fastapi import FastAPI, status
 from fastapi.requests import Request
@@ -7,10 +5,10 @@ from fastapi.responses import HTMLResponse
 from fastapi.routing import APIRoute
 from starlette.testclient import TestClient
 
-from uiauth import models, store
+from tests.conftest import TEST_PASSWORD, TEST_USERNAME
+from uiauth import store
 from uiauth.enums import APIEndpoints
 from uiauth.service import FastAPIUIAuth
-from tests.conftest import TEST_USERNAME, TEST_PASSWORD
 
 
 @pytest.fixture

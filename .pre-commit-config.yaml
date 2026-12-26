@@ -1,5 +1,5 @@
 fail_fast: true
-exclude: ^(notebooks/|scripts/|.github/|docs/|dev_scripts/|tests/)
+exclude: ^(notebooks/|scripts/|.github/|docs/|dev_scripts/)
 repos:
   - repo: local
     hooks:
@@ -44,7 +44,10 @@ repos:
         additional_dependencies:
           - flake8-docstrings
           - flake8-sfs
-        args: [ --max-line-length=120, --extend-ignore=SFS3 D107 SFS301 D100 D104 D401 SFS101 SFS201 D412 ]
+        args:
+          - --max-line-length=120
+          - --extend-ignore=SFS3 D107 SFS301 D100 D104 D401 SFS101 SFS201 D412
+          - --per-file-ignores=tests/*:D103
 
   - repo: https://github.com/PyCQA/isort
     rev: 8.0.1

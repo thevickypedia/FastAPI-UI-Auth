@@ -8,15 +8,15 @@ from fastapi.exceptions import HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials
 
-from uiauth.enums import APIEndpoints
-from uiauth import models, secure, store, utils
 from tests.conftest import (
+    TEST_PASSWORD,
+    TEST_USERNAME,
     build_credentials,
     failure_count,
     make_mock_request,
-    TEST_USERNAME,
-    TEST_PASSWORD,
 )
+from uiauth import models, store, utils
+from uiauth.enums import APIEndpoints
 
 
 def make_mock_websocket(

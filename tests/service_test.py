@@ -9,10 +9,10 @@ from fastapi.routing import APIRoute, APIWebSocketRoute
 from starlette.testclient import TestClient
 
 import uiauth
+from tests.conftest import TEST_PASSWORD, TEST_USERNAME, build_credentials
 from uiauth import models, store
 from uiauth.enums import APIEndpoints
 from uiauth.service import FastAPIUIAuth
-from tests.conftest import TEST_USERNAME, TEST_PASSWORD, build_credentials
 
 
 def protected_endpoint(_: Request) -> HTMLResponse:
