@@ -25,6 +25,7 @@ pip install FastAPI-UI-Auth
 ## Usage
 
 ```python
+import pathlib
 import logging
 import uiauth
 
@@ -50,6 +51,8 @@ uiauth.protect(
     username="admin",
     password="password123",
     # ------ OPTIONAL ARGS ------
+    db_path=pathlib.Path("/tmp/.fastapi_ui_auth.db"),
+    failure_ttl=300,
     totp_token="JBSWSECUREDK3PXP",
     session_timeout=3600,
     max_sessions=3,
