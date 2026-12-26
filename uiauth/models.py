@@ -1,12 +1,10 @@
+import logging
 import os
 import pathlib
-import logging
-from typing import Set
 from datetime import datetime
-from typing import Dict, Iterable, NoReturn, Optional
+from typing import Dict, Iterable, NoReturn, Optional, Set
 
 import pyotp
-from uiauth import logger
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator
 
@@ -115,6 +113,8 @@ class Parameters(BaseModel):
     fallback: Fallback
     custom_logger: logging.Logger
     trusted_proxies: Set[str]
+    db_path: pathlib.Path
+    failure_ttl: int
 
     class Config:
         """Configuration for the Parameters model.

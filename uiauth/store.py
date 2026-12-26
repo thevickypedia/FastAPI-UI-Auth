@@ -1,12 +1,10 @@
 import hashlib
 import logging
-import pathlib
 import sqlite3
 import time
 from contextlib import contextmanager
 
-DB_PATH = pathlib.Path.cwd() / "fastapi_ui_auth.db"
-FAILURE_TTL = 3600  # failed-attempt counters reset after 1 hour
+from uiauth import models
 
 
 @contextmanager
@@ -17,7 +15,7 @@ def _connect():
         sqlite3.Connection: The SQLite connection.
     """
     # autocommit; WAL + busy timeout makes this safe across worker processes
-    conn = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    conn = sqlite3.connect(models.params.db_path, timeout=10, isolation_level=None)
     try:
         conn.execute("PRAGMA journal_mode=WAL")
         yield conn
@@ -57,7 +55,10 @@ def purge() -> None:
     now = time.time()
     with _connect() as conn:
         conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
-        conn.execute("DELETE FROM failures WHERE updated_at < ?", (now - FAILURE_TTL,))
+        conn.execute(
+            "DELETE FROM failures WHERE updated_at < ?",
+            (now - models.params.failure_ttl,),
+        )
 
 
 def add_session(
@@ -145,7 +146,7 @@ def record_failure(key: str) -> int:
     with _connect() as conn:
         conn.execute(
             "DELETE FROM failures WHERE key = ? AND updated_at < ?",
-            (key, now - FAILURE_TTL),
+            (key, now - models.params.failure_ttl),
         )
         conn.execute(
             "INSERT INTO failures (key, count, updated_at) VALUES (?, 1, ?) "

@@ -1,5 +1,6 @@
 import inspect
 import logging
+import pathlib
 import warnings
 from typing import Dict, List
 
@@ -30,6 +31,8 @@ class FastAPIUIAuth:
         totp_token: str | None = None,
         # Parameters
         session_timeout: int = 300,
+        db_path: pathlib.Path | None = None,
+        failure_ttl: int = 3600,
         max_sessions: int | None = None,
         fallback: models.Fallback | None = None,
         custom_logger: logging.Logger | None = None,
@@ -44,6 +47,9 @@ class FastAPIUIAuth:
             password: Password for authentication, can be set via environment variable 'PASSWORD'.
             totp_token: TOTP token for 2FA, can be set via environment variable 'TOTP_TOKEN'.
             session_timeout: Session timeout in seconds, default is 300 seconds (5 minutes).
+            db_path: Path to the SQLite database file for storing sessions and failures.
+            failure_ttl: Time-to-live for failed login attempts in seconds, default is 3600 seconds (1 hour).
+            max_sessions: Maximum number of concurrent sessions allowed, default is None (no limit).
             fallback: Fallback configuration for redirection, that takes a 'button' and 'path' as arguments.
             custom_logger: Custom logger instance, defaults to the custom logger.
             trusted_proxies: IPs of reverse proxies whose X-Forwarded-For header can be trusted.
@@ -54,23 +60,31 @@ class FastAPIUIAuth:
         assert (
             isinstance(session_timeout, int) and 29 < session_timeout < 86_401
         ), "'session_timeout' must be an integer between 30 seconds and 24 hours (86_400 seconds)"
+        assert (
+            isinstance(failure_ttl, int) and 59 < failure_ttl < 86_401
+        ), "'failure_ttl' must be an integer between 60 seconds and 24 hours (86_400 seconds)"
         models.env = models.env_loader(
             username=username, password=password, totp_token=totp_token
         )
         if fallback:
-            assert fallback.path.startswith(
-                "/"
-            ), "Fallback path must start with '/'"
+            assert fallback.path.startswith("/"), "Fallback path must start with '/'"
         if custom_logger is not None:
             assert isinstance(
                 custom_logger, logging.Logger
             ), "Custom logger must be an instance of logging.Logger"
+        if db_path:
+            assert db_path.absolute().parent.exists(), "DB path must be a valid path"
+            assert db_path.suffix == ".db", "DB path must have a .db extension"
+        else:
+            db_path = pathlib.Path.cwd() / ".fastapi_ui_auth.db"
         models.params = models.Parameters(
             session_timeout=session_timeout,
             max_sessions=max_sessions,
             fallback=fallback or models.Fallback(),
             custom_logger=custom_logger or logger.get_logger(),
             trusted_proxies=set(trusted_proxies) if trusted_proxies else set(),
+            db_path=db_path,
+            failure_ttl=failure_ttl,
         )
         assert (
             models.env.username and models.env.password

@@ -3,7 +3,6 @@
 import logging
 import sys
 
-
 CUSTOM_LOGGER: logging.Logger = logging.getLogger(__name__)
 
 
