@@ -184,8 +184,8 @@ def test_init_custom_fallback(base_app, protected_route):
         password=TEST_PASSWORD,
         fallback=uiauth.Fallback(button="GO BACK", path="/home"),
     )
-    assert models.fallback.button == "GO BACK"
-    assert models.fallback.path == "/home"
+    assert models.params.fallback.button == "GO BACK"
+    assert models.params.fallback.path == "/home"
 
 
 def test_init_custom_logger(base_app, protected_route):
@@ -419,7 +419,7 @@ def test_init_trusted_proxies(base_app, protected_route):
         password=TEST_PASSWORD,
         trusted_proxies=["10.0.0.5"],
     )
-    assert models.trusted_proxies == {"10.0.0.5"}
+    assert models.params.trusted_proxies == {"10.0.0.5"}
 
 
 def test_init_trusted_proxies_default_empty(base_app, protected_route):
@@ -429,4 +429,4 @@ def test_init_trusted_proxies_default_empty(base_app, protected_route):
         username=TEST_USERNAME,
         password=TEST_PASSWORD,
     )
-    assert models.trusted_proxies == set()
+    assert models.params.trusted_proxies == set()

@@ -57,8 +57,16 @@ class FastAPIUIAuth:
         models.env = models.env_loader(
             username=username, password=password, totp_token=totp_token
         )
+        if fallback:
+            assert fallback.path.startswith(
+                "/"
+            ), "Fallback path must start with '/'"
+        if custom_logger is not None:
+            assert isinstance(
+                custom_logger, logging.Logger
+            ), "Custom logger must be an instance of logging.Logger"
         models.params = models.Parameters(
-            session_timeout=session_timeout or 300,
+            session_timeout=session_timeout,
             max_sessions=max_sessions,
             fallback=fallback or models.Fallback(),
             custom_logger=custom_logger or logger.get_logger(),

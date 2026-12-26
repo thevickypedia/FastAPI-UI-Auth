@@ -1,3 +1,4 @@
+import logging
 import time
 from types import SimpleNamespace
 
@@ -54,11 +55,14 @@ def reset_state(tmp_path, monkeypatch):
     """Isolate every test with a fresh SQLite file and reset module-level state."""
     monkeypatch.setattr(store, "DB_PATH", tmp_path / "fastapi_ui_auth.db")
     store.init()
-    models.trusted_proxies = set()
-    models.fallback.path = "/"
-    models.fallback.button = "LOGIN"
+    models.params = models.Parameters(
+        session_timeout=300,
+        max_sessions=None,
+        fallback=models.Fallback(),
+        custom_logger=logging.getLogger("test_logger"),
+        trusted_proxies=set(),
+    )
     yield
-    models.trusted_proxies = set()
 
 
 @pytest.fixture

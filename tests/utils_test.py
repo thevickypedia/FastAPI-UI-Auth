@@ -1,3 +1,4 @@
+import logging
 import time
 from types import SimpleNamespace
 
@@ -32,6 +33,13 @@ def make_mock_websocket(
 @pytest.fixture(autouse=True)
 def setup_env():
     models.env = models.env_loader(username=TEST_USERNAME, password=TEST_PASSWORD)
+    models.params = models.Parameters(
+        session_timeout=300,
+        max_sessions=None,
+        fallback=models.Fallback(),
+        custom_logger=logging.getLogger("test_logger"),
+        trusted_proxies=set(),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -52,7 +60,7 @@ def test_failed_auth_counter_increments():
 
 
 def test_failed_auth_counter_keys_on_forwarded_client_ip():
-    models.trusted_proxies = {"10.9.9.9"}
+    models.params.trusted_proxies = {"10.9.9.9"}
     request = make_mock_request(host="10.9.9.9", headers={"x-forwarded-for": "5.5.5.5"})
     utils.failed_auth_counter(request)
     assert failure_count("5.5.5.5") == 1
@@ -74,13 +82,13 @@ def test_client_ip_ignores_forwarded_header_from_untrusted_host():
 
 
 def test_client_ip_uses_forwarded_header_from_trusted_proxy():
-    models.trusted_proxies = {"10.0.0.5"}
+    models.params.trusted_proxies = {"10.0.0.5"}
     request = make_mock_request(host="10.0.0.5", headers={"x-forwarded-for": "7.7.7.7"})
     assert utils.client_ip(request) == "7.7.7.7"
 
 
 def test_client_ip_skips_trusted_hops_and_spoofed_left_entries():
-    models.trusted_proxies = {"10.0.0.5", "10.0.0.6"}
+    models.params.trusted_proxies = {"10.0.0.5", "10.0.0.6"}
     request = make_mock_request(
         host="10.0.0.5", headers={"x-forwarded-for": "6.6.6.6, 7.7.7.7, 10.0.0.6"}
     )
@@ -88,7 +96,7 @@ def test_client_ip_skips_trusted_hops_and_spoofed_left_entries():
 
 
 def test_client_ip_falls_back_to_host_when_all_hops_trusted():
-    models.trusted_proxies = {"10.0.0.5"}
+    models.params.trusted_proxies = {"10.0.0.5"}
     request = make_mock_request(host="10.0.0.5", headers={"x-forwarded-for": "10.0.0.5, "})
     assert utils.client_ip(request) == "10.0.0.5"
 
