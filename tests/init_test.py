@@ -38,9 +38,7 @@ def test_missing_required_options_exits():
     assert exc.value.code == 1
 
     printed = "".join(
-        str(arg)
-        for call in mock_print.call_args_list
-        for arg in call.args
+        str(arg) for call in mock_print.call_args_list for arg in call.args
     )
 
     assert "Missing required options" in printed
@@ -186,9 +184,7 @@ def test_prints_configuration_summary(mock_generate_qr):
         _totp()
 
     output = "\n".join(
-        str(arg)
-        for call in mock_print.call_args_list
-        for arg in call.args
+        str(arg) for call in mock_print.call_args_list for arg in call.args
     )
 
     assert "Filename:" in output

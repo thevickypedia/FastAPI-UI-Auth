@@ -1,5 +1,5 @@
 import logging
-import time
+import pathlib
 from types import SimpleNamespace
 
 import pytest
@@ -20,7 +20,10 @@ from tests.conftest import (
 
 
 def make_mock_websocket(
-    cookies: dict = None, path: str = "/ws", host: str = "127.0.0.1", headers: dict = None
+    cookies: dict = None,
+    path: str = "/ws",
+    host: str = "127.0.0.1",
+    headers: dict = None,
 ) -> SimpleNamespace:
     return SimpleNamespace(
         cookies=cookies or {},
@@ -39,7 +42,20 @@ def setup_env():
         fallback=models.Fallback(),
         custom_logger=logging.getLogger("test_logger"),
         trusted_proxies=set(),
+        db_path=__import__("pathlib").Path("/tmp/.fastapi_ui_auth.db"),
+        failure_ttl=3600,
     )
+    db_path = pathlib.Path("/tmp/.fastapi_ui_auth.db")
+    for file_ in (
+        db_path,
+        pathlib.Path(str(db_path) + "-wal"),
+        pathlib.Path(str(db_path) + "-shm"),
+    ):
+        try:
+            file_.unlink()
+        except FileNotFoundError:
+            pass
+    store.init()
 
 
 # ---------------------------------------------------------------------------
@@ -97,7 +113,9 @@ def test_client_ip_skips_trusted_hops_and_spoofed_left_entries():
 
 def test_client_ip_falls_back_to_host_when_all_hops_trusted():
     models.params.trusted_proxies = {"10.0.0.5"}
-    request = make_mock_request(host="10.0.0.5", headers={"x-forwarded-for": "10.0.0.5, "})
+    request = make_mock_request(
+        host="10.0.0.5", headers={"x-forwarded-for": "10.0.0.5, "}
+    )
     assert utils.client_ip(request) == "10.0.0.5"
 
 
@@ -118,6 +136,7 @@ def test_raise_error_increments_counter():
     with pytest.raises(HTTPException):
         utils.raise_error(request)
     assert failure_count("2.2.2.3") == 1
+
 
 # ---------------------------------------------------------------------------
 # extract_credentials

@@ -84,9 +84,7 @@ def test_generate_qr_without_qrcode_module(mock_print):
     mock_print.assert_called()
 
     printed_text = "".join(
-        str(arg)
-        for call in mock_print.call_args_list
-        for arg in call.args
+        str(arg) for call in mock_print.call_args_list for arg in call.args
     )
 
     assert "qrcode" in printed_text

@@ -3,7 +3,7 @@ import sys
 import time
 
 from tests.conftest import failure_count
-from uiauth import store
+from uiauth import store, models
 
 
 def _raw_sessions():
@@ -63,7 +63,7 @@ def test_purge_removes_expired_sessions_and_stale_failures():
         )
         conn.execute(
             "INSERT INTO failures VALUES (?, ?, ?)",
-            ("1.1.1.1", 2, time.time() - store.FAILURE_TTL - 5),
+            ("1.1.1.1", 2, time.time() - models.params.failure_ttl - 5),
         )
         conn.execute(
             "INSERT INTO failures VALUES (?, ?, ?)", ("2.2.2.2", 1, time.time())
@@ -83,7 +83,7 @@ def test_record_failure_restarts_after_ttl():
     with store._connect() as conn:
         conn.execute(
             "INSERT INTO failures VALUES (?, ?, ?)",
-            ("1.1.1.1", 5, time.time() - store.FAILURE_TTL - 5),
+            ("1.1.1.1", 5, time.time() - models.params.failure_ttl - 5),
         )
     assert store.record_failure("1.1.1.1") == 1
 
@@ -99,8 +99,8 @@ def test_session_visible_to_another_process():
     store.add_session("shared-token", 60)
     code = (
         "import pathlib, sys\n"
-        "from uiauth import store\n"
-        f"store.DB_PATH = pathlib.Path({str(store.DB_PATH)!r})\n"
+        "from uiauth import models, store\n"
+        f"models.params.db_path = pathlib.Path({str(models.params.db_path)!r})\n"
         "sys.exit(0 if store.session_valid('shared-token') else 1)\n"
     )
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0

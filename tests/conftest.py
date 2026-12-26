@@ -53,15 +53,16 @@ def failure_count(key: str) -> int:
 @pytest.fixture(autouse=True)
 def reset_state(tmp_path, monkeypatch):
     """Isolate every test with a fresh SQLite file and reset module-level state."""
-    monkeypatch.setattr(store, "DB_PATH", tmp_path / "fastapi_ui_auth.db")
-    store.init()
     models.params = models.Parameters(
         session_timeout=300,
         max_sessions=None,
         fallback=models.Fallback(),
         custom_logger=logging.getLogger("test_logger"),
         trusted_proxies=set(),
+        db_path=tmp_path / ".fastapi_ui_auth.db",
+        failure_ttl=3600,
     )
+    store.init()
     yield
 
 

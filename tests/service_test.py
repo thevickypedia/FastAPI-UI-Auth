@@ -352,7 +352,9 @@ def test_protected_route_with_valid_session_returns_200(auth_app):
 
 
 def test_protected_route_with_expired_session_redirects(auth_app):
-    _client = TestClient(auth_app, raise_server_exceptions=False, follow_redirects=False)
+    _client = TestClient(
+        auth_app, raise_server_exceptions=False, follow_redirects=False
+    )
     store.add_session("stale-token", -1)
     response = _client.get("/protected", cookies={"session_token": "stale-token"})
     assert response.status_code in (302, 307)
@@ -361,7 +363,9 @@ def test_protected_route_with_expired_session_redirects(auth_app):
 
 def test_multiple_logins_create_independent_sessions(auth_app):
     """Two logins (e.g. two users behind one NAT) must not knock each other out."""
-    _client = TestClient(auth_app, raise_server_exceptions=False, follow_redirects=False)
+    _client = TestClient(
+        auth_app, raise_server_exceptions=False, follow_redirects=False
+    )
     creds = build_credentials(TEST_USERNAME, TEST_PASSWORD)
     tokens = []
     for _ in range(2):
@@ -408,7 +412,7 @@ def test_init_creates_database(base_app, protected_route):
         username=TEST_USERNAME,
         password=TEST_PASSWORD,
     )
-    assert store.DB_PATH.exists()
+    assert models.params.db_path.exists()
 
 
 def test_init_trusted_proxies(base_app, protected_route):
