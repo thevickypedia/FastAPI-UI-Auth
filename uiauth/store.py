@@ -1,16 +1,16 @@
 import hashlib
+import logging
 import pathlib
 import sqlite3
 import time
 from contextlib import contextmanager
-from typing import Iterator
 
 DB_PATH = pathlib.Path.cwd() / "fastapi_ui_auth.db"
 FAILURE_TTL = 3600  # failed-attempt counters reset after 1 hour
 
 
 @contextmanager
-def _connect() -> Iterator[sqlite3.Connection]:
+def _connect():
     """Context manager for SQLite connection with WAL mode enabled.
 
     Yields:
@@ -60,15 +60,45 @@ def purge() -> None:
         conn.execute("DELETE FROM failures WHERE updated_at < ?", (now - FAILURE_TTL,))
 
 
-def add_session(token: str, ttl: int) -> None:
+def add_session(
+    token: str,
+    ttl: int,
+    max_sessions: int | None = None,
+    logger: logging.Logger | None = None,
+) -> None:
     """Add a session with a time-to-live (TTL).
 
     Args:
         token: The session token to add.
         ttl: Time-to-live in seconds.
+        max_sessions: Maximum number of concurrent sessions allowed.
+            If set, the oldest session(s) will be deleted when this limit
+            is exceeded before adding the new session.
     """
     purge()
     with _connect() as conn:
+        if max_sessions is not None:
+            # Delete oldest sessions if we'd exceed the max_sessions limit
+            current_count = conn.execute(
+                "SELECT count(*) FROM sessions WHERE expires_at > ?", (time.time(),)
+            ).fetchone()[0]
+            if current_count >= max_sessions:
+                if logger:
+                    logger.info(
+                        f"Max sessions exceeded ({current_count} >= {max_sessions}), deleting oldest session(s)"
+                    )
+                # Delete the oldest session(s) to make room
+                # We need to delete enough sessions so current_count - deleted < max_sessions
+                # Delete (current_count - max_sessions + 1) sessions to ensure room
+                sessions_to_delete = current_count - max_sessions + 1
+                conn.execute(
+                    "DELETE FROM sessions WHERE rowid IN ("
+                    "SELECT rowid FROM sessions "
+                    "WHERE expires_at > ? "
+                    "ORDER BY expires_at ASC LIMIT ?"
+                    ")",
+                    (time.time(), sessions_to_delete),
+                )
         conn.execute(
             "INSERT OR REPLACE INTO sessions (token, expires_at) VALUES (?, ?)",
             (_hash(token), time.time() + ttl),

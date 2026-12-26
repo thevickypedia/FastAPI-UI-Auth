@@ -28,6 +28,7 @@ class FastAPIUIAuth:
         password: str | None = None,
         totp_token: str | None = None,
         session_timeout: int = 300,
+        max_sessions: int | None = None,
         fallback: models.Fallback | None = None,
         custom_logger: logging.Logger | None = None,
         trusted_proxies: List[str] | None = None,
@@ -93,6 +94,7 @@ class FastAPIUIAuth:
             ), "Custom logger must be an instance of logging.Logger"
             logger.CUSTOM_LOGGER = custom_logger
         self.session_timeout = session_timeout
+        self.max_sessions = max_sessions
 
         models.trusted_proxies = set(trusted_proxies or [])
         store.init()
@@ -136,7 +138,12 @@ class FastAPIUIAuth:
                 samesite="strict",
                 max_age=self.session_timeout,
             )
-            store.add_session(session_token, self.session_timeout)
+            store.add_session(
+                session_token,
+                self.session_timeout,
+                self.max_sessions,
+                logger.CUSTOM_LOGGER,
+            )
             response.delete_cookie(key="X-Requested-By")
             return {"redirect_url": destination}
         raise HTTPException(

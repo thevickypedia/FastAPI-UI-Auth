@@ -52,6 +52,7 @@ uiauth.protect(
     # ------ OPTIONAL ARGS ------
     totp_token="JBSWSECUREDK3PXP",
     session_timeout=3600,
+    max_sessions=3,
     fallback=uiauth.Fallback(button="GO BACK", path="/public"),
     custom_logger=logging.getLogger("my_custom_logger")
 )
