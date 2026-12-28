@@ -32,6 +32,7 @@ class FastAPIUIAuth:
         # Parameters
         session_timeout: int = 300,
         db_path: pathlib.Path | None = None,
+        retain_failures: bool = True,
         failure_ttl: int = 3600,
         max_sessions: int | None = None,
         fallback: models.Fallback | None = None,
@@ -48,6 +49,7 @@ class FastAPIUIAuth:
             totp_token: TOTP token for 2FA, can be set via environment variable 'TOTP_TOKEN'.
             session_timeout: Session timeout in seconds, default is 300 seconds (5 minutes).
             db_path: Path to the SQLite database file for storing sessions and failures.
+            retain_failures: Boolean flag to retain "failures" table when the server starts up.
             failure_ttl: Time-to-live for failed login attempts in seconds, default is 3600 seconds (1 hour).
             max_sessions: Maximum number of concurrent sessions allowed, default is None (no limit).
             fallback: Fallback configuration for redirection, that takes a 'button' and 'path' as arguments.
@@ -117,6 +119,7 @@ class FastAPIUIAuth:
         self.session_timeout = session_timeout
         self.max_sessions = max_sessions
 
+        store.clear(retain_failures)
         store.init()
         self._secure()
         logger.CUSTOM_LOGGER.debug("Endpoints registered: %s", len(self.routes))

@@ -37,6 +37,18 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def clear(retain_failures: bool) -> None:
+    """Clear existing tables.
+
+    Args:
+        retain_failures: Boolean flag to retain "failures" table.
+    """
+    with _connect() as conn:
+        conn.execute("DROP TABLE IF EXISTS sessions")
+        if not retain_failures:
+            conn.execute("DROP TABLE IF EXISTS failures")
+
+
 def init() -> None:
     """Create tables (idempotent, safe to call from every worker)."""
     with _connect() as conn:
