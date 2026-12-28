@@ -57,8 +57,7 @@ class FastAPIUIAuth:
             trusted_proxies: IPs of reverse proxies whose X-Forwarded-For header can be trusted.
         """
         # TODO:
-        #   1. Add a reset option in the UI to refresh page after cookie expires or session becomes invalid
-        #   2. Add support for multiple MFA methods (email, Telegram, etc.) and allow create models for it
+        #   Add support for multiple MFA methods (email, Telegram, etc.) and allow create models for it
         assert (
             isinstance(session_timeout, int) and 29 < session_timeout < 86_401
         ), "'session_timeout' must be an integer between 30 seconds and 24 hours (86_400 seconds)"
@@ -224,6 +223,7 @@ class FastAPIUIAuth:
             include_in_schema=False,
         )
         protected_paths = {route.path for route in self.routes}
+        # noinspection bad-assignment
         conflicting: List[APIRoute | APIWebSocketRoute] = [
             route
             for route in self.app.routes
