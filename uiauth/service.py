@@ -2,6 +2,7 @@ import inspect
 import logging
 import pathlib
 import warnings
+from datetime import datetime, timezone
 from typing import Dict, List
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
@@ -168,13 +169,14 @@ class FastAPIUIAuth:
                 self.max_sessions,
                 logger.CUSTOM_LOGGER,
             )
+            dt = datetime.fromtimestamp(expires_at, tz=timezone.utc)
             # Set session_token cookie with a timeout, to be used for session validation when redirected
             response.set_cookie(
                 **self._generate_cookie(key="session_token", value=session_token)
             )
             response.set_cookie(
                 **self._generate_cookie(
-                    key="session_valid_until", value=str(expires_at)
+                    key="session_valid_until", value=dt.strftime("%Y-%m-%dT%H:%M:%S%Z")
                 )
             )
             response.set_cookie(
