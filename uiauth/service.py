@@ -13,7 +13,6 @@ from uiauth import endpoints, enums, logger, models, store, utils
 BEARER_AUTH = HTTPBearer()
 
 
-# noinspection PyDefaultArgument
 class FastAPIUIAuth:
     """FastAPIUIAuth is a FastAPI integration that provides authentication for secure routes.
 
@@ -128,6 +127,16 @@ class FastAPIUIAuth:
             logger.CUSTOM_LOGGER.warning(warning)
             warnings.warn(warning, UserWarning)
 
+    def _generate_cookie(self, key: str, value: str) -> Dict[str, str | int | bool]:
+        """Generate the required payload for a cookie with a specific key-value pair."""
+        return dict(
+            key=key,
+            value=value,
+            httponly=True,
+            samesite="strict",
+            max_age=self.session_timeout,
+        )
+
     def _verify_auth(
         self,
         request: Request,
@@ -153,19 +162,23 @@ class FastAPIUIAuth:
             logger.CUSTOM_LOGGER.info(
                 "Setting session timeout for %s seconds", self.session_timeout
             )
-            # Set session_token cookie with a timeout, to be used for session validation when redirected
-            response.set_cookie(
-                key="session_token",
-                value=session_token,
-                httponly=True,
-                samesite="strict",
-                max_age=self.session_timeout,
-            )
-            store.add_session(
+            expires_at = store.add_session(
                 session_token,
                 self.session_timeout,
                 self.max_sessions,
                 logger.CUSTOM_LOGGER,
+            )
+            # Set session_token cookie with a timeout, to be used for session validation when redirected
+            response.set_cookie(
+                **self._generate_cookie(key="session_token", value=session_token)
+            )
+            response.set_cookie(
+                **self._generate_cookie(
+                    key="session_valid_until", value=str(expires_at)
+                )
+            )
+            response.set_cookie(
+                **self._generate_cookie(key="session_expires_at", value=str(expires_at))
             )
             response.delete_cookie(key="X-Requested-By")
             return {"redirect_url": destination}
@@ -209,7 +222,7 @@ class FastAPIUIAuth:
             include_in_schema=False,
         )
         protected_paths = {route.path for route in self.routes}
-        conflicting = [
+        conflicting: List[APIRoute | APIWebSocketRoute] = [
             route
             for route in self.app.routes
             if isinstance(route, (APIRoute, APIWebSocketRoute))

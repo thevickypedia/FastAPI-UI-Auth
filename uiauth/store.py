@@ -77,7 +77,7 @@ def add_session(
     ttl: int,
     max_sessions: int | None = None,
     logger: logging.Logger | None = None,
-) -> None:
+) -> int:
     """Add a session with a time-to-live (TTL).
 
     Args:
@@ -87,6 +87,10 @@ def add_session(
             If set, the oldest session(s) will be deleted when this limit
             is exceeded before adding the new session.
         logger: Custom logger to log the number of sessions deleted.
+
+    Returns:
+        int:
+        Returns the expiration timestamp that was stored in the database.
     """
     purge()
     with _connect() as conn:
@@ -115,10 +119,12 @@ def add_session(
                     ")",
                     (sessions_to_delete,),
                 )
+        expires_at = int(time.time()) + ttl
         conn.execute(
-            "INSERT OR REPLACE INTO sessions (token, expires_at) VALUES (?, unixepoch() + ?)",
-            (_hash(token), ttl),
+            "INSERT OR REPLACE INTO sessions (token, expires_at) VALUES (?, ?)",
+            (_hash(token), expires_at),
         )
+        return expires_at
 
 
 def session_valid(token: str) -> bool:
