@@ -64,12 +64,11 @@ def init() -> None:
 
 def purge() -> None:
     """Purge expired sessions and old failure records."""
-    now = time.time()
     with _connect() as conn:
-        conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
+        conn.execute("DELETE FROM sessions WHERE expires_at < unixepoch()")
         conn.execute(
-            "DELETE FROM failures WHERE updated_at < ?",
-            (now - models.params.failure_ttl,),
+            "DELETE FROM failures WHERE updated_at < unixepoch() - ?",
+            (models.params.failure_ttl,),
         )
 
 
@@ -92,9 +91,9 @@ def add_session(
     purge()
     with _connect() as conn:
         if max_sessions is not None:
-            # Delete oldest sessions if we'd exceed the max_sessions limit
+            # Delete the oldest sessions if we'd exceed the max_sessions limit
             current_count = conn.execute(
-                "SELECT count(*) FROM sessions WHERE expires_at > ?", (time.time(),)
+                "SELECT count(*) FROM sessions WHERE expires_at > unixepoch()"
             ).fetchone()[0]
             if current_count >= max_sessions:
                 if logger:
@@ -111,14 +110,14 @@ def add_session(
                 conn.execute(
                     "DELETE FROM sessions WHERE rowid IN ("
                     "SELECT rowid FROM sessions "
-                    "WHERE expires_at > ? "
+                    "WHERE expires_at > unixepoch() "
                     "ORDER BY expires_at ASC LIMIT ?"
                     ")",
-                    (time.time(), sessions_to_delete),
+                    (sessions_to_delete,),
                 )
         conn.execute(
-            "INSERT OR REPLACE INTO sessions (token, expires_at) VALUES (?, ?)",
-            (_hash(token), time.time() + ttl),
+            "INSERT OR REPLACE INTO sessions (token, expires_at) VALUES (?, unixepoch() + ?)",
+            (_hash(token), ttl),
         )
 
 
@@ -158,16 +157,15 @@ def record_failure(key: str) -> int:
         int:
         The current failure count for the given key.
     """
-    now = time.time()
     with _connect() as conn:
         conn.execute(
-            "DELETE FROM failures WHERE key = ? AND updated_at < ?",
-            (key, now - models.params.failure_ttl),
+            "DELETE FROM failures WHERE key = ? AND updated_at < unixepoch() - ?",
+            (key, models.params.failure_ttl),
         )
         conn.execute(
-            "INSERT INTO failures (key, count, updated_at) VALUES (?, 1, ?) "
+            "INSERT INTO failures (key, count, updated_at) VALUES (?, 1, unixepoch()) "
             "ON CONFLICT(key) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at",
-            (key, now),
+            (key,),
         )
         return conn.execute(
             "SELECT count FROM failures WHERE key = ?", (key,)
