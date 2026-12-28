@@ -87,6 +87,7 @@ def add_session(
         max_sessions: Maximum number of concurrent sessions allowed.
             If set, the oldest session(s) will be deleted when this limit
             is exceeded before adding the new session.
+        logger: Custom logger to log the number of sessions deleted.
     """
     purge()
     with _connect() as conn:
@@ -98,7 +99,10 @@ def add_session(
             if current_count >= max_sessions:
                 if logger:
                     logger.info(
-                        f"Max sessions exceeded ({current_count} >= {max_sessions}), deleting oldest session(s)"
+                        "Max sessions exceeded (%d >= %d), deleting oldest session(s)",
+                        current_count,
+                        max_sessions,
+                        max_sessions,
                     )
                 # Delete the oldest session(s) to make room
                 # We need to delete enough sessions so current_count - deleted < max_sessions
