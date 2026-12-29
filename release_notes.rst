@@ -1,6 +1,17 @@
 Release Notes
 =============
 
+v0.6.1 (12/28/2026)
+-------------------
+- `0ed76ef <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/0ed76efb21f964055251441644775fd64e493e9a>`_ chore: Release ``v0.6.1``
+- `c95d10d <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/c95d10dd90b2ceaed258e8ff7d0ca031a8695c19>`_ chore: Update TODO and suppress PyCharm warnings
+- `7c78fb0 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/7c78fb0feeac0db42a4ee31fc5f985730e0ef1b8>`_ refactor: Make ``session_valid_until`` human-readable format
+- `457321d <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/457321d5f4feca2ea51c2250f3a1866d342b1726>`_ feat: Store expiration timestamp as a cookie along with session_token
+- `9a0fea9 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/9a0fea982325a067c5f6e14887ddd2d982e70e0b>`_ perf: Replace python's ``time`` module with ``sqlite``'s ``unixepoch``
+- `fbf4f8b <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/fbf4f8b8ecc15170a0c25acfde1166457a7d0174>`_ docs: Update docstrings and fix logger using f-strings
+- `a932d38 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/a932d38decb997e9d8802a0319bedc4f9b7a5d9b>`_ feat: Clear left over sessions when server is started and include an option to retain failures
+- `cd16a4e <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/cd16a4e9cb55a38b0a0b0035519fa395ae2e381e>`_ Update release notes
+
 v0.6.0 (12/26/2026)
 -------------------
 - `89ecb43 <https://github.com/thevickypedia/FastAPI-UI-Auth/commit/89ecb43c44445bb8ad986a9d372e3ae848ace59b>`_ chore: Release ``v0.6.0``
